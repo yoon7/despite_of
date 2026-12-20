@@ -1,10 +1,10 @@
-// 광고 그룹 ID. 개발·테스트 중에는 토스가 제공하는 테스트 ID를, 출시 때는 콘솔에서 발급받은 실제 ID를 써요.
-// 실제 ID는 .env.production 파일에 적어요. (README의 '출시 전 체크' 참고)
-const TEST = { rewarded: 'ait-ad-test-rewarded-id', banner: 'ait-ad-test-banner-id' }
+// 광고 그룹 ID는 코드에 적지 않고 환경 파일에서 읽어요.
+// - 출시용(npm run build): .env.production 의 실제 ID
+// - 시험용(npm run build:test, npm run dev, 미리보기): 토스 테스트 ID가 든 .env.testads / .env.development / .env.preview
+// 출시 번들에 테스트 ID 문자열이 들어가면 콘솔이 반려해서, 테스트 ID는 이 파일에 적지 않아요.
 const env = import.meta.env
 
 export const AD = {
-  rewarded: env.VITE_AD_REWARDED_ID || TEST.rewarded,
-  banner: env.VITE_AD_BANNER_ID || TEST.banner,
+  rewarded: env.VITE_AD_REWARDED_ID || '',
+  banner: env.VITE_AD_BANNER_ID || '',
 }
-export const USING_TEST_ADS = AD.rewarded === TEST.rewarded || AD.banner === TEST.banner
