@@ -55,9 +55,9 @@ export default function App() {
   const cardCount = collection.length
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[390px] flex-col bg-page">
+    <div className="mx-auto flex min-h-dvh w-full max-w-[390px] flex-col bg-page pt-[env(safe-area-inset-top)]">
       {/* 플로팅 탭바에 카드가 가리지 않도록 아래 여백을 넉넉히 둬요 */}
-      <main className={`flex-1 ${showTabs ? 'pb-28' : ''}`}>
+      <main key={screen} className={`animate-screen-in flex-1 ${showTabs ? 'pb-28' : ''}`}>
         {screen === 'onboarding' && (
           <Onboarding wish={wish} setWish={setWish} alarm={alarm} setAlarm={setAlarm} onStart={() => go('home')} />
         )}

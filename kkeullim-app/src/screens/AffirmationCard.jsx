@@ -27,14 +27,14 @@ export default function AffirmationCard({ streak, justWrote, drawn, cardIdx, car
             </span>
             <div>
               <p className="text-[15px] font-semibold">오늘도 끌어당겼어요</p>
-              <p className="text-[13px] text-sage">{streak}일 연속 기록 · 새싹이 한 뼘 자랐어요</p>
+              <p className="text-[13px] text-sage-ink">{streak}일 연속 기록 · 새싹이 한 뼘 자랐어요</p>
             </div>
           </div>
         )}
 
         {drawn ? (
           <div key={cardKey} className="animate-card-in mt-4 rounded-3xl border border-line bg-white p-2 shadow-card">
-            <div className="flex h-[340px] flex-col items-center rounded-[20px] border border-line bg-cream px-6 py-6 text-center">
+            <div className="flex h-[384px] flex-col items-center rounded-[20px] border border-line bg-cream px-6 py-6 text-center">
               <span className="flex size-12 items-center justify-center rounded-full bg-amber-tint">
                 <Sun size={26} strokeWidth={1.6} className="text-amber" aria-hidden="true" />
               </span>
@@ -47,7 +47,7 @@ export default function AffirmationCard({ streak, justWrote, drawn, cardIdx, car
         ) : (
           <button
             onClick={onDraw}
-            className="mt-4 flex h-[356px] flex-col items-center justify-center gap-4 rounded-3xl border border-line bg-amber-tint shadow-card transition active:scale-[0.99]"
+            className="mt-4 flex h-[400px] flex-col items-center justify-center gap-4 rounded-3xl border border-line bg-amber-tint shadow-card transition active:scale-[0.99]"
           >
             <span className="flex size-16 items-center justify-center rounded-full bg-white shadow-card">
               <Sun size={32} strokeWidth={1.6} className="text-amber" aria-hidden="true" />

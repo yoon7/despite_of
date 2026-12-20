@@ -70,14 +70,14 @@ export default function Records({ written, todayLine, collection }) {
                 onClick={() => setSelected(n)}
                 aria-label={`12월 ${n}일${isDone(n) ? ', 기록함' : ''}`}
                 aria-pressed={selected === n}
-                className="flex h-10 items-center justify-center"
+                className="flex h-11 items-center justify-center"
               >
                 <span
                   className={`flex size-9 items-center justify-center rounded-full text-sm ${
                     selected === n
-                      ? 'bg-amber font-semibold text-white'
+                      ? 'bg-amber-ink font-semibold text-white'
                       : isDone(n)
-                        ? 'bg-sage-tint font-semibold text-sage'
+                        ? 'bg-sage-tint font-semibold text-sage-ink'
                         : n === TODAY
                           ? 'border-2 border-amber font-semibold text-amber-ink'
                           : 'text-sub'
@@ -151,15 +151,17 @@ function MiniCard({ card, onSave, busy }) {
       <div className="flex flex-col items-center rounded-xl border border-line bg-cream px-3 py-3 text-center" style={{ aspectRatio: '4 / 5' }}>
         <Sun size={18} strokeWidth={1.6} className="text-amber" aria-hidden="true" />
         <p className="my-auto text-[15px] leading-[1.5] font-bold tracking-[-0.02em] whitespace-pre-line">{card.text}</p>
-        <p className="text-[11px] text-sub">{dateLabel(card.day)}</p>
+        <p className="text-xs text-sub">{dateLabel(card.day)}</p>
       </div>
       <button
         onClick={onSave}
         disabled={busy}
         aria-label={`${card.text.replace('\n', ' ')} 카드 이미지로 저장`}
-        className="absolute top-2.5 right-2.5 flex size-9 items-center justify-center rounded-full border border-line bg-white/95 text-sub shadow-card active:bg-soft"
+        className="group absolute top-1 right-1 flex size-11 items-center justify-center"
       >
-        <Download size={16} strokeWidth={1.8} aria-hidden="true" />
+        <span className="flex size-8 items-center justify-center rounded-full border border-line bg-white/95 text-sub shadow-card group-active:bg-soft">
+          <Download size={16} strokeWidth={1.8} aria-hidden="true" />
+        </span>
       </button>
     </div>
   )

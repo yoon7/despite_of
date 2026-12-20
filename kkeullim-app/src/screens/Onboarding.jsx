@@ -37,10 +37,10 @@ export default function Onboarding({ wish, setWish, alarm, setAlarm, onStart }) 
             maxLength={WISH_MAX}
             onChange={(e) => setWish(e.target.value)}
             placeholder="예) 올해 원하는 회사에 합격하기"
-            className="mt-3 h-14 w-full rounded-xl border border-transparent bg-soft px-4 text-[17px] text-ink placeholder:text-sub/70 focus:border-amber focus:bg-white focus:outline-none"
+            className="mt-3 h-14 w-full rounded-xl border border-transparent bg-soft px-4 text-[17px] text-ink placeholder:text-sub focus:border-amber focus:bg-white focus:outline-none"
           />
           <div className="mt-2 flex justify-between text-[13px] text-sub">
-            <span>하나만 적어요. 나중에 바꿀 수 있어요.</span>
+            <span>{wish.trim() ? '하나만 적어요. 나중에 바꿀 수 있어요.' : '소원을 한 줄 적으면 시작할 수 있어요.'}</span>
             <span aria-live="polite">
               {wish.length} / {WISH_MAX}
             </span>

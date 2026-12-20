@@ -35,10 +35,13 @@ export default function Write({ wish, line, setLine, onBack, onDone }) {
             maxLength={LINE_MAX}
             onChange={(e) => setLine(e.target.value)}
             placeholder="예) 첫 출근길, 사원증을 목에 걸고 웃고 있어요. 정말 감사해요."
-            className="w-full resize-none rounded-xl border border-transparent bg-soft p-4 text-[17px] leading-[1.6] font-medium text-ink placeholder:font-normal placeholder:text-sub/80 focus:border-amber focus:bg-white focus:outline-none"
+            className="w-full resize-none rounded-xl border border-transparent bg-soft p-4 text-[17px] leading-[1.6] font-medium text-ink placeholder:font-normal placeholder:text-sub focus:border-amber focus:bg-white focus:outline-none"
           />
-          <div className="mt-2 text-right text-[13px] text-sub" aria-live="polite">
-            {line.length} / {LINE_MAX}
+          <div className="mt-2 flex justify-between text-[13px] text-sub" aria-live="polite">
+            <span>{line.trim() ? '' : '한 줄을 적으면 마칠 수 있어요.'}</span>
+            <span>
+              {line.length} / {LINE_MAX}
+            </span>
           </div>
         </Card>
 
