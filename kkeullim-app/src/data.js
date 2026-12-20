@@ -1,18 +1,8 @@
 // 시안용 예시 데이터. 실제 앱에서는 저장된 값으로 바뀝니다.
 // 모든 문구는 해요체 + 긍정형 안내 문구로 통일합니다.
+import { AFFIRMATION_TEXTS } from './affirmations'
 
-export const AFFIRMATIONS = [
-  { no: 37, text: '좋은 일은 이미\n나에게 오고 있어요' },
-  { no: 12, text: '나는 매일 조금씩\n나아지고 있어요' },
-  { no: 48, text: '내가 바라는 것은\n나를 향해 오고 있어요' },
-  { no: 21, text: '오늘의 작은 감사가\n내일의 큰 기쁨이 돼요' },
-  { no: 63, text: '나는 원하는 삶을\n누릴 자격이 있어요' },
-  { no: 5, text: '지금 이 순간에도\n충분히 잘하고 있어요' },
-  { no: 74, text: '마음이 향하는 곳으로\n길이 열리고 있어요' },
-  { no: 30, text: '작은 한 걸음이\n큰 변화를 만들어요' },
-  { no: 56, text: '나는 기쁜 소식을\n기꺼이 맞이해요' },
-  { no: 89, text: '오늘의 나는\n어제보다 한 뼘 자랐어요' },
-]
+export const AFFIRMATIONS = AFFIRMATION_TEXTS.map((text, i) => ({ no: i + 1, text }))
 
 export const LINE_EXAMPLES = [
   '…해서 정말 감사해요.',
