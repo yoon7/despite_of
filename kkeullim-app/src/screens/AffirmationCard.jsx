@@ -1,16 +1,18 @@
-import { useState } from 'react'
 import { Check, Sun, Download, Share2, PlayCircle } from 'lucide-react'
 import { AdBanner, TopBar } from '../components'
-import { AFFIRMATIONS } from '../data'
+import { AFFIRMATIONS, TODAY, dateLabel } from '../data'
+import { useCardSaver } from '../useCardSaver'
 
-export default function AffirmationCard({ streak, justWrote, drawn, setDrawn, onHome }) {
-  const [index, setIndex] = useState(0)
-  const [cardKey, setCardKey] = useState(0)
+export default function AffirmationCard({ streak, justWrote, drawn, cardIdx, cardKey, onDraw, onDrawMore, onHome }) {
+  const { save, busy, sheet } = useCardSaver()
+  const card = AFFIRMATIONS[cardIdx]
 
-  const drawAnother = () => {
-    // 실제 앱에서는 보상형 광고를 다 본 뒤에 실행합니다.
-    setIndex((i) => (i + 1) % AFFIRMATIONS.length)
-    setCardKey((k) => k + 1)
+  const onShare = async () => {
+    try {
+      await navigator.share?.({ title: '오늘의 끌림', text: card.text.replace('\n', ' ') })
+    } catch {
+      /* 공유를 닫아도 괜찮아요 */
+    }
   }
 
   return (
@@ -31,26 +33,21 @@ export default function AffirmationCard({ streak, justWrote, drawn, setDrawn, on
         )}
 
         {drawn ? (
-          <div
-            key={cardKey}
-            className="animate-card-in mt-4 rounded-3xl border border-line bg-white p-2 shadow-card"
-          >
-            <div className="flex h-[360px] flex-col items-center rounded-[20px] border border-line bg-cream px-6 py-7 text-center">
+          <div key={cardKey} className="animate-card-in mt-4 rounded-3xl border border-line bg-white p-2 shadow-card">
+            <div className="flex h-[340px] flex-col items-center rounded-[20px] border border-line bg-cream px-6 py-6 text-center">
               <span className="flex size-12 items-center justify-center rounded-full bg-amber-tint">
                 <Sun size={26} strokeWidth={1.6} className="text-amber" aria-hidden="true" />
               </span>
-              <p className="mt-3 text-xs font-medium tracking-[0.08em] text-sub">오늘의 확언 · No.{37 + index}</p>
-              <p className="my-auto text-[27px] leading-[1.5] font-bold tracking-[-0.02em] whitespace-pre-line">
-                {AFFIRMATIONS[index]}
-              </p>
+              <p className="mt-3 text-xs font-medium tracking-[0.08em] text-sub">오늘의 확언 · No.{card.no}</p>
+              <p className="my-auto text-[27px] leading-[1.5] font-bold tracking-[-0.02em] whitespace-pre-line">{card.text}</p>
               <div className="h-px w-10 bg-amber/50" aria-hidden="true" />
-              <p className="mt-3 text-xs text-sub">2026. 12. 20 · 오늘의 끌림</p>
+              <p className="mt-3 text-xs text-sub">{dateLabel(TODAY)} · 오늘의 끌림</p>
             </div>
           </div>
         ) : (
           <button
-            onClick={() => setDrawn(true)}
-            className="mt-4 flex h-[376px] flex-col items-center justify-center gap-4 rounded-3xl border border-line bg-amber-tint shadow-card transition active:scale-[0.99]"
+            onClick={onDraw}
+            className="mt-4 flex h-[356px] flex-col items-center justify-center gap-4 rounded-3xl border border-line bg-amber-tint shadow-card transition active:scale-[0.99]"
           >
             <span className="flex size-16 items-center justify-center rounded-full bg-white shadow-card">
               <Sun size={32} strokeWidth={1.6} className="text-amber" aria-hidden="true" />
@@ -62,19 +59,26 @@ export default function AffirmationCard({ streak, justWrote, drawn, setDrawn, on
 
         {drawn && (
           <>
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              <button className="flex h-12 items-center justify-center gap-1.5 rounded-xl border border-line bg-white text-[15px] font-medium transition active:bg-soft">
-                <Download size={18} strokeWidth={1.8} aria-hidden="true" />
-                이미지 저장
+            <div className="mt-3 grid grid-cols-[3fr_2fr] gap-2">
+              <button
+                onClick={() => save({ text: card.text, no: card.no, dateText: dateLabel(TODAY) })}
+                disabled={busy}
+                className="flex h-12 items-center justify-center gap-1.5 rounded-xl bg-amber text-[15px] font-semibold text-white transition active:brightness-95 disabled:opacity-70"
+              >
+                <Download size={18} strokeWidth={2} aria-hidden="true" />
+                {busy ? '만드는 중이에요' : '카드로 이미지 저장'}
               </button>
-              <button className="flex h-12 items-center justify-center gap-1.5 rounded-xl border border-line bg-white text-[15px] font-medium transition active:bg-soft">
+              <button
+                onClick={onShare}
+                className="flex h-12 items-center justify-center gap-1.5 rounded-xl border border-line bg-white text-[15px] font-medium transition active:bg-soft"
+              >
                 <Share2 size={18} strokeWidth={1.8} aria-hidden="true" />
                 공유하기
               </button>
             </div>
             <button
-              onClick={drawAnother}
-              className="mt-2 flex h-14 items-center justify-center gap-2 rounded-2xl border border-amber bg-amber-tint text-base font-semibold text-amber-ink transition active:brightness-95"
+              onClick={onDrawMore}
+              className="mt-2 flex h-12 items-center justify-center gap-2 rounded-xl border border-amber bg-amber-tint text-[15px] font-semibold text-amber-ink transition active:brightness-95"
             >
               <PlayCircle size={20} strokeWidth={1.8} aria-hidden="true" />
               광고 보고 한 장 더 뽑기
@@ -86,10 +90,11 @@ export default function AffirmationCard({ streak, justWrote, drawn, setDrawn, on
           홈으로 가기
         </button>
 
-        <div className="mt-auto pt-4">
+        <div className="mt-auto pt-3">
           <AdBanner />
         </div>
       </div>
+      {sheet}
     </div>
   )
 }

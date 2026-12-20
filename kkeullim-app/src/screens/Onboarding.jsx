@@ -1,6 +1,6 @@
 import { Sunrise, Bell } from 'lucide-react'
 import { Card, PrimaryButton } from '../components'
-import { ALARM_TIMES } from '../data'
+import { ALARM_TIMES, ALARM_NONE } from '../data'
 
 const WISH_MAX = 30
 
@@ -54,7 +54,8 @@ export default function Onboarding({ wish, setWish, alarm, setAlarm, onStart }) 
               매일 알림 받을 시간
             </span>
           </div>
-          <div role="radiogroup" aria-labelledby="alarm-label" className="mt-3 grid grid-cols-3 gap-2">
+          <div role="radiogroup" aria-labelledby="alarm-label">
+          <div className="mt-3 grid grid-cols-3 gap-2">
             {ALARM_TIMES.map((t) => {
               const on = alarm === t
               return (
@@ -74,8 +75,23 @@ export default function Onboarding({ wish, setWish, alarm, setAlarm, onStart }) 
               )
             })}
           </div>
-          <p className="mt-3 text-[13px] leading-[1.6] text-sub">
-            “오늘의 확언 카드가 도착했어요” 하고 알려드려요.
+          <button
+            role="radio"
+            aria-checked={alarm === ALARM_NONE}
+            onClick={() => setAlarm(ALARM_NONE)}
+            className={`mt-2 h-12 w-full rounded-xl border text-[15px] transition ${
+              alarm === ALARM_NONE
+                ? 'border-amber bg-amber-tint font-semibold text-amber-ink'
+                : 'border-line bg-white font-medium text-ink active:bg-soft'
+            }`}
+          >
+            {ALARM_NONE}
+          </button>
+          </div>
+          <p className="mt-3 text-[13px] leading-[1.6] text-sub" aria-live="polite">
+            {alarm === null && '알림은 선택이에요. 나중에 언제든 바꿀 수 있어요.'}
+            {alarm === ALARM_NONE && '알림 없이도 언제든 카드를 뽑을 수 있어요.'}
+            {alarm && alarm !== ALARM_NONE && `매일 ${alarm}에 오늘의 확언 카드를 알려드려요.`}
           </p>
         </Card>
       </div>

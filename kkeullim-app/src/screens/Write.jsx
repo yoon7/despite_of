@@ -34,7 +34,7 @@ export default function Write({ wish, line, setLine, onBack, onDone }) {
             value={line}
             maxLength={LINE_MAX}
             onChange={(e) => setLine(e.target.value)}
-            placeholder="예) 첫 출근길, 사원증을 목에 걸고 웃고 있다. 정말 감사하다."
+            placeholder="예) 첫 출근길, 사원증을 목에 걸고 웃고 있어요. 정말 감사해요."
             className="w-full resize-none rounded-xl border border-transparent bg-soft p-4 text-[17px] leading-[1.6] font-medium text-ink placeholder:font-normal placeholder:text-sub/80 focus:border-amber focus:bg-white focus:outline-none"
           />
           <div className="mt-2 text-right text-[13px] text-sub" aria-live="polite">
