@@ -1,13 +1,13 @@
 import { Lightbulb, Quote } from 'lucide-react'
-import { Card, PrimaryButton, TopBar } from '../components'
+import { Card, PrimaryButton, PageTitle } from '../components'
 import { LINE_EXAMPLES } from '../data'
 
 const LINE_MAX = 50
 
-export default function Write({ wish, line, setLine, onBack, onDone }) {
+export default function Write({ wish, line, setLine, onDone }) {
   return (
     <div className="flex min-h-dvh flex-col">
-      <TopBar title="오늘의 한 줄" onBack={onBack} />
+      <PageTitle>오늘의 한 줄</PageTitle>
 
       <div className="flex flex-1 flex-col px-5 pb-6">
         <h1 className="mt-4 text-2xl leading-[1.45] font-bold">

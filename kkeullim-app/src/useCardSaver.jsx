@@ -1,21 +1,37 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Download, X } from 'lucide-react'
 import { makeCardBlob } from './cardImage'
+import { Toast } from './components'
+import { saveImageNative, useBackHandler } from './toss'
 
-// 사용자가 '이미지 저장' 버튼을 직접 눌렀을 때만 만들고, 확인용 시트를 보여줘요.
+// 사용자가 '이미지 저장' 버튼을 직접 눌렀을 때만 만들어요.
+// 토스 앱 안에서는 파일 저장 기능으로 저장하고, 그 밖의 브라우저에서는 내려받기 + 확인 시트를 보여줘요.
 export function useCardSaver() {
   const [busy, setBusy] = useState(false)
-  const [made, setMade] = useState(null) // { url, filename }
+  const [made, setMade] = useState(null) // { url, filename }  (브라우저에서만)
+  const [toast, setToast] = useState('')
+  const timer = useRef(0)
 
   useEffect(() => () => made && URL.revokeObjectURL(made.url), [made])
+  useEffect(() => () => clearTimeout(timer.current), [])
+
+  const say = (m) => {
+    setToast(m)
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => setToast(''), 2600)
+  }
 
   const save = async (card) => {
     if (busy) return
     setBusy(true)
     try {
       const blob = await makeCardBlob(card)
-      const url = URL.createObjectURL(blob)
       const filename = `kkeullim-card-No${card.no}.png`
+      if (await saveImageNative(blob, filename)) {
+        say('카드 이미지를 저장했어요')
+        return
+      }
+      const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
       a.download = filename
@@ -23,16 +39,26 @@ export function useCardSaver() {
       a.click()
       a.remove()
       setMade({ url, filename })
+    } catch {
+      say('저장하지 못했어요. 잠시 후 다시 눌러 주세요')
     } finally {
       setBusy(false)
     }
   }
 
-  const sheet = made && <SaveSheet {...made} onClose={() => setMade(null)} />
+  const sheet = (
+    <>
+      {made && <SaveSheet {...made} onClose={() => setMade(null)} />}
+      <Toast message={toast} />
+    </>
+  )
   return { save, busy, sheet }
 }
 
 function SaveSheet({ url, filename, onClose }) {
+  useBackHandler(() => {
+    onClose()
+  })
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)

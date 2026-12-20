@@ -1,4 +1,7 @@
-import { House, CalendarDays, ChevronLeft } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { House, CalendarDays } from 'lucide-react'
+import { AD } from './adConfig'
+import { PREVIEW, initBanner, attachBanner } from './toss'
 
 export function Card({ className = '', children, ...rest }) {
   return (
@@ -22,19 +25,9 @@ export function PrimaryButton({ className = '', children, ...rest }) {
   )
 }
 
-export function TopBar({ title, onBack }) {
-  return (
-    <div className="flex h-14 items-center gap-1 px-2">
-      <button
-        onClick={onBack}
-        aria-label="뒤로 가기"
-        className="flex size-11 items-center justify-center rounded-xl text-ink transition active:bg-soft"
-      >
-        <ChevronLeft size={24} strokeWidth={2} />
-      </button>
-      <span className="text-base font-semibold">{title}</span>
-    </div>
-  )
+// 화면 제목. 뒤로가기는 앱인토스 상단 바의 버튼 하나만 써요. (앱에서 따로 만들지 않아요)
+export function PageTitle({ children }) {
+  return <p className="px-5 pt-4 text-base font-semibold">{children}</p>
 }
 
 export function TabBar({ active, onChange }) {
@@ -70,14 +63,50 @@ export function TabBar({ active, onChange }) {
   )
 }
 
+// 배너 광고. 광고가 없거나 불러오지 못하면 자리를 접어서 화면이 비어 보이지 않게 해요.
 export function AdBanner() {
+  const box = useRef(null)
+  const [shown, setShown] = useState(false)
+
+  useEffect(() => {
+    if (PREVIEW) return
+    let alive = true
+    let detach = () => {}
+    initBanner().then((ok) => {
+      if (!alive || !ok || !box.current) return
+      detach = attachBanner(AD.banner, box.current, {
+        onRendered: () => alive && setShown(true),
+        onNoFill: () => alive && setShown(false),
+      })
+    })
+    return () => {
+      alive = false
+      detach()
+    }
+  }, [])
+
+  if (PREVIEW) {
+    return (
+      <div role="note" className="relative flex h-[88px] items-center justify-center rounded-xl border border-dashed border-line bg-soft text-xs text-sub">
+        <span className="absolute top-1.5 left-2 rounded bg-white px-1.5 py-0.5 text-[11px] font-medium text-sub">광고</span>
+        배너 광고 자리 (미리보기)
+      </div>
+    )
+  }
+  // 광고가 붙는 요소는 안을 비워 둬야 해요.
+  return <div ref={box} className={`w-full ${shown ? '' : 'h-0 overflow-hidden'}`} />
+}
+
+// 잠깐 보였다 사라지는 안내. 저장이 끝났다는 걸 알려줄 때 써요.
+export function Toast({ message }) {
+  if (!message) return null
   return (
     <div
-      role="note"
-      aria-label="광고 영역"
-      className="flex h-14 items-center justify-center rounded-xl border border-dashed border-line bg-soft text-xs text-sub"
+      role="status"
+      className="fixed left-1/2 z-40 -translate-x-1/2 rounded-full bg-ink px-5 py-3 text-[15px] font-medium text-white shadow-[0_6px_20px_rgba(30,35,32,0.2)]"
+      style={{ bottom: 'max(96px, calc(env(safe-area-inset-bottom) + 80px))' }}
     >
-      배너 광고 영역 (320×50)
+      {message}
     </div>
   )
 }

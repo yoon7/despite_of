@@ -1,77 +1,98 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { TabBar } from './components'
 import Onboarding from './screens/Onboarding'
 import Home from './screens/Home'
 import Write from './screens/Write'
 import AffirmationCard from './screens/AffirmationCard'
 import Records from './screens/Records'
-import { AFFIRMATIONS, BASE_STREAK, TODAY, cardIndexFor, seedCollection } from './data'
+import { MAX_EXTRA_DRAWS } from './data'
+import { useBackHandler } from './toss'
+import { usePersistedState, todayKey, streakOf, hasLine, collectionOf } from './store'
 
 // 화면: onboarding → home ⇄ write → card, 탭: home / records
 // 사용자가 버튼을 직접 누를 때만 다음 화면으로 넘어가요. 자동으로 뜨는 팝업은 없어요.
 export default function App() {
-  const [screen, setScreen] = useState('onboarding')
-  const [wish, setWish] = useState('올해 원하는 회사에 합격하기')
-  const [alarm, setAlarm] = useState(null) // 처음에는 아무것도 고르지 않아요 (알림은 선택)
+  const [state, update] = usePersistedState()
+  const [nav, setNav] = useState(null) // null이면 저장된 값을 보고 첫 화면을 정해요
+  const [today, setToday] = useState(todayKey)
   const [line, setLine] = useState('')
-  const [written, setWritten] = useState(false)
   const [grow, setGrow] = useState(false) // 한 줄을 쓴 직후 홈에서 새싹이 자라는 연출
   const [justWrote, setJustWrote] = useState(false)
-  const [drawn, setDrawn] = useState(false)
-  const [extra, setExtra] = useState(0) // '광고 보고 한 장 더'로 뽑은 횟수
-  const [cardKey, setCardKey] = useState(0)
-  const [collection, setCollection] = useState(seedCollection)
 
-  const cardIdx = cardIndexFor(TODAY, extra) // 오늘 보여줄 카드
-  const streak = BASE_STREAK + (written ? 1 : 0)
+  // 앱을 켜 둔 채 날짜가 바뀌어도 새 하루로 넘어가요.
+  useEffect(() => {
+    const sync = () => setToday(todayKey())
+    document.addEventListener('visibilitychange', sync)
+    return () => document.removeEventListener('visibilitychange', sync)
+  }, [])
 
-  const go = (s) => {
-    setScreen(s)
+  const screen = nav ?? (state?.wish ? 'home' : 'onboarding')
+
+  // 앱인토스 상단 바의 뒤로가기: 안쪽 화면이면 홈으로, 첫 화면이면 미니앱을 닫아요.
+  useBackHandler(() => {
+    if (screen === 'home' || (screen === 'onboarding' && !state?.wish)) return false
+    go('home')
+  })
+
+  if (!state) return <div className="min-h-dvh bg-page" aria-busy="true" />
+
+  const entry = state.entries[today]
+  const written = hasLine(entry)
+  const drawnCount = entry?.drawn ?? 0
+  const streak = streakOf(state.entries, today)
+  const collection = collectionOf(state)
+
+  function go(s) {
+    setNav(s)
     window.scrollTo(0, 0)
   }
 
-  const collect = (idx) => {
-    const a = AFFIRMATIONS[idx]
-    setCollection((list) =>
-      list.some((c) => c.day === TODAY && c.no === a.no)
-        ? list
-        : [...list, { id: `today-${a.no}`, day: TODAY, no: a.no, text: a.text }],
-    )
+  const setEntry = (patch) =>
+    update((s) => ({ ...s, entries: { ...s.entries, [today]: { line: '', drawn: 0, ...s.entries[today], ...patch } } }))
+
+  const start = (wish) => {
+    update((s) => ({ ...s, wish, startDate: s.startDate || today }))
+    go('home')
   }
 
-  const draw = () => {
-    setDrawn(true)
-    collect(cardIndexFor(TODAY, 0))
+  const openWrite = () => {
+    setLine(entry?.line ?? '')
+    go('write')
   }
 
-  const drawMore = () => {
-    const next = extra + 1
-    setExtra(next)
-    setCardKey((k) => k + 1)
-    collect(cardIndexFor(TODAY, next))
+  const finishWrite = () => {
+    if (!written) setGrow(true)
+    setEntry({ line: line.trim() })
+    setJustWrote(true)
+    go('card')
   }
+
+  const draw = () => setEntry({ drawn: Math.max(1, drawnCount) })
+  const drawMore = () => setEntry({ drawn: Math.min(drawnCount + 1, 1 + MAX_EXTRA_DRAWS) })
 
   const showTabs = screen === 'home' || screen === 'records'
-  const cardCount = collection.length
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-[390px] flex-col bg-page pt-[env(safe-area-inset-top)]">
       {/* 플로팅 탭바에 카드가 가리지 않도록 아래 여백을 넉넉히 둬요 */}
       <main key={screen} className={`animate-screen-in flex-1 ${showTabs ? 'pb-28' : ''}`}>
-        {screen === 'onboarding' && (
-          <Onboarding wish={wish} setWish={setWish} alarm={alarm} setAlarm={setAlarm} onStart={() => go('home')} />
+        {(screen === 'onboarding' || screen === 'wish') && (
+          <Onboarding initialWish={state.wish} editing={screen === 'wish'} onStart={start} />
         )}
         {screen === 'home' && (
           <Home
-            wish={wish}
+            today={today}
+            wish={state.wish}
+            startDate={state.startDate || today}
+            entries={state.entries}
             streak={streak}
             grow={grow}
             onGrown={() => setGrow(false)}
-            daysSinceStart={14}
             written={written}
-            drawn={drawn}
-            cardCount={cardCount}
-            onWrite={() => go('write')}
+            drawn={drawnCount > 0}
+            cardCount={collection.length}
+            onWrite={openWrite}
+            onEditWish={() => go('wish')}
             onCard={() => {
               setJustWrote(false)
               go('card')
@@ -79,32 +100,21 @@ export default function App() {
           />
         )}
         {screen === 'write' && (
-          <Write
-            wish={wish}
-            line={line}
-            setLine={setLine}
-            onBack={() => go('home')}
-            onDone={() => {
-              if (!written) setGrow(true)
-              setWritten(true)
-              setJustWrote(true)
-              go('card')
-            }}
-          />
+          <Write wish={state.wish} line={line} setLine={setLine} onDone={finishWrite} />
         )}
         {screen === 'card' && (
           <AffirmationCard
+            today={today}
+            seed={state.seed}
             streak={streak}
             justWrote={justWrote}
-            drawn={drawn}
-            cardIdx={cardIdx}
-            cardKey={cardKey}
+            drawnCount={drawnCount}
             onDraw={draw}
             onDrawMore={drawMore}
             onHome={() => go('home')}
           />
         )}
-        {screen === 'records' && <Records written={written} todayLine={line} collection={collection} />}
+        {screen === 'records' && <Records today={today} state={state} collection={collection} />}
       </main>
       {showTabs && <TabBar active={screen} onChange={go} />}
     </div>

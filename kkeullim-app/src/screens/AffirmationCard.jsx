@@ -1,23 +1,43 @@
+import { useEffect, useState } from 'react'
 import { Check, Sun, Download, Share2, PlayCircle } from 'lucide-react'
-import { AdBanner, TopBar } from '../components'
-import { AFFIRMATIONS, TODAY, dateLabel } from '../data'
+import { AdBanner, PageTitle } from '../components'
+import { AFFIRMATIONS, MAX_EXTRA_DRAWS, cardIndexFor } from '../data'
+import { AD } from '../adConfig'
+import { dateLabel, parseYmd } from '../store'
+import { preloadRewarded, playRewarded, rewardedSupported, shareText } from '../toss'
 import { useCardSaver } from '../useCardSaver'
 
-export default function AffirmationCard({ streak, justWrote, drawn, cardIdx, cardKey, onDraw, onDrawMore, onHome }) {
+export default function AffirmationCard({ today, seed, streak, justWrote, drawnCount, onDraw, onDrawMore, onHome }) {
   const { save, busy, sheet } = useCardSaver()
-  const card = AFFIRMATIONS[cardIdx]
+  const drawn = drawnCount > 0
+  const extra = Math.max(0, drawnCount - 1) // 오늘 '한 장 더' 뽑은 횟수
+  const card = AFFIRMATIONS[cardIndexFor(parseYmd(today), extra, seed)]
+  const canMore = drawn && extra < MAX_EXTRA_DRAWS
 
-  const onShare = async () => {
-    try {
-      await navigator.share?.({ title: '오늘의 끌림', text: card.text.replace('\n', ' ') })
-    } catch {
-      /* 공유를 닫아도 괜찮아요 */
-    }
+  // 광고는 화면에 들어올 때 미리 불러 두고, 버튼은 사용자가 직접 눌러야 나와요.
+  const [ad, setAd] = useState(rewardedSupported() ? 'loading' : 'off') // loading | ready | off
+  const [reloadKey, setReloadKey] = useState(0)
+  useEffect(() => {
+    if (!canMore || !rewardedSupported()) return
+    setAd('loading')
+    return preloadRewarded(AD.rewarded, { onLoaded: () => setAd('ready'), onFail: () => setAd('off') })
+  }, [canMore, reloadKey])
+
+  const watchAd = () => {
+    if (ad !== 'ready') return
+    setAd('loading')
+    playRewarded(AD.rewarded, {
+      onReward: onDrawMore, // 끝까지 봐서 보상을 받았을 때만 한 장을 더 줘요
+      onClosed: () => setReloadKey((k) => k + 1),
+      onFail: () => setAd('off'),
+    })
   }
+
+  const onShare = () => shareText(`오늘의 확언이에요. ${card.text.replace('\n', ' ')} - 오늘의 끌림`)
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <TopBar title="오늘의 확언 카드" onBack={onHome} />
+      <PageTitle>오늘의 확언 카드</PageTitle>
 
       <div className="flex flex-1 flex-col px-5 pb-5">
         {justWrote && (
@@ -33,7 +53,7 @@ export default function AffirmationCard({ streak, justWrote, drawn, cardIdx, car
         )}
 
         {drawn ? (
-          <div key={cardKey} className="animate-card-in mt-4 rounded-3xl border border-line bg-white p-2 shadow-card">
+          <div key={drawnCount} className="animate-card-in mt-4 rounded-3xl border border-line bg-white p-2 shadow-card">
             <div className="flex h-[384px] flex-col items-center rounded-[20px] border border-line bg-cream px-6 py-6 text-center">
               <span className="flex size-12 items-center justify-center rounded-full bg-amber-tint">
                 <Sun size={26} strokeWidth={1.6} className="text-amber" aria-hidden="true" />
@@ -41,7 +61,7 @@ export default function AffirmationCard({ streak, justWrote, drawn, cardIdx, car
               <p className="mt-3 text-xs font-medium tracking-[0.08em] text-sub">오늘의 확언 · No.{card.no}</p>
               <p className="my-auto text-[27px] leading-[1.5] font-bold tracking-[-0.02em] whitespace-pre-line">{card.text}</p>
               <div className="h-px w-10 bg-amber/50" aria-hidden="true" />
-              <p className="mt-3 text-xs text-sub">{dateLabel(TODAY)} · 오늘의 끌림</p>
+              <p className="mt-3 text-xs text-sub">{dateLabel(today)} · 오늘의 끌림</p>
             </div>
           </div>
         ) : (
@@ -61,7 +81,7 @@ export default function AffirmationCard({ streak, justWrote, drawn, cardIdx, car
           <>
             <div className="mt-3 grid grid-cols-[3fr_2fr] gap-2">
               <button
-                onClick={() => save({ text: card.text, no: card.no, dateText: dateLabel(TODAY) })}
+                onClick={() => save({ text: card.text, no: card.no, dateText: dateLabel(today) })}
                 disabled={busy}
                 className="flex h-12 items-center justify-center gap-1.5 rounded-xl bg-amber-deep text-[15px] font-semibold text-white transition active:brightness-95 disabled:opacity-70"
               >
@@ -76,13 +96,16 @@ export default function AffirmationCard({ streak, justWrote, drawn, cardIdx, car
                 공유하기
               </button>
             </div>
-            <button
-              onClick={onDrawMore}
-              className="mt-2 flex h-12 items-center justify-center gap-2 rounded-xl border border-amber bg-amber-tint text-[15px] font-semibold text-amber-ink transition active:brightness-95"
-            >
-              <PlayCircle size={20} strokeWidth={1.8} aria-hidden="true" />
-              광고 보고 한 장 더 뽑기
-            </button>
+            {canMore && ad !== 'off' && (
+              <button
+                onClick={watchAd}
+                disabled={ad !== 'ready'}
+                className="mt-2 flex h-12 items-center justify-center gap-2 rounded-xl border border-amber bg-amber-tint text-[15px] font-semibold text-amber-ink transition active:brightness-95 disabled:opacity-60"
+              >
+                <PlayCircle size={20} strokeWidth={1.8} aria-hidden="true" />
+                {ad === 'ready' ? '광고 보고 한 장 더 뽑기' : '광고를 준비하고 있어요'}
+              </button>
+            )}
           </>
         )}
 

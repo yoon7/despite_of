@@ -4,7 +4,7 @@
 // - '광고 보고 한 장 더'는 오늘 카드와 50칸 떨어진 카드를 차례로 보여줘요. (내일 카드를 미리 보여주지 않아요)
 
 const EPOCH = Date.UTC(2026, 0, 1)
-const SEED = 20261220 // 실제 앱에서는 사용자별로 다르게 두면 사람마다 순서가 달라져요
+export const DEFAULT_SEED = 20261220 // 사용자마다 다른 값을 저장해 두고 써요 (store.js)
 
 // 같은 값이면 항상 같은 난수가 나오는 간단한 생성기
 function mulberry32(a) {
@@ -18,17 +18,18 @@ function mulberry32(a) {
 }
 
 const orderCache = new Map()
-function orderOf(n) {
-  if (!orderCache.has(n)) {
-    const rand = mulberry32(SEED)
+function orderOf(n, seed) {
+  const key = `${n}:${seed}`
+  if (!orderCache.has(key)) {
+    const rand = mulberry32(seed)
     const order = Array.from({ length: n }, (_, i) => i)
     for (let i = n - 1; i > 0; i--) {
       const j = Math.floor(rand() * (i + 1))
       ;[order[i], order[j]] = [order[j], order[i]]
     }
-    orderCache.set(n, order)
+    orderCache.set(key, order)
   }
-  return orderCache.get(n)
+  return orderCache.get(key)
 }
 
 // 날짜를 '2026-01-01로부터 며칠째'로 바꿔요. 시간대와 상관없이 달력 날짜만 봐요.
@@ -37,8 +38,8 @@ export function dayNumber(date) {
 }
 
 // date: 날짜, extra: 0이면 오늘의 카드, 1·2·3…은 '한 장 더' 카드
-export function dailyIndex(date, extra = 0, n = 100) {
-  const order = orderOf(n)
+export function dailyIndex(date, extra = 0, n = 100, seed = DEFAULT_SEED) {
+  const order = orderOf(n, seed)
   const step = extra === 0 ? 0 : Math.floor(n / 2) + extra - 1
   return order[(((dayNumber(date) + step) % n) + n) % n]
 }

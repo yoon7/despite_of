@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
-import { Bell, Quote, PenLine, Sparkles, Check, ChevronRight } from 'lucide-react'
+import { Quote, PenLine, Sparkles, Check, ChevronRight } from 'lucide-react'
 import { Card } from '../components'
 import Sprout, { STAGES, stageOf } from '../Sprout'
-import { WEEK, TODAY_LABEL, CHALLENGE_DAYS } from '../data'
+import { CHALLENGE_DAYS } from '../data'
+import { weekOf, hasLine, longDateLabel, dayDiff } from '../store'
 
-export default function Home({ wish, streak, grow, onGrown, daysSinceStart, written, drawn, cardCount, onWrite, onCard }) {
+export default function Home({ today, wish, startDate, entries, streak, grow, onGrown, written, drawn, cardCount, onWrite, onCard, onEditWish }) {
+  const week = weekOf(today)
+  const daysSinceStart = dayDiff(today, startDate) + 1
   // 한 줄을 쓰고 돌아오면 어제 값에서 오늘 값으로 천천히 차올라요.
   const [shown, setShown] = useState(grow ? streak - 1 : streak)
   const [sway, setSway] = useState(false)
@@ -36,24 +39,18 @@ export default function Home({ wish, streak, grow, onGrown, daysSinceStart, writ
     <div className="flex flex-col gap-3 px-5 pt-8">
       <header className="flex items-start justify-between">
         <div>
-          <p className="text-[13px] text-sub">{TODAY_LABEL}</p>
+          <p className="text-[13px] text-sub">{longDateLabel(today)}</p>
           <h1 className="mt-0.5 text-[21px] leading-[1.4] font-bold">오늘도 끌어당길 준비 됐나요?</h1>
         </div>
-        <button
-          aria-label="알림 설정"
-          className="-mt-1 -mr-2 flex size-11 items-center justify-center rounded-xl text-ink transition active:bg-soft"
-        >
-          <Bell size={22} strokeWidth={1.8} />
-        </button>
       </header>
 
       {/* 주간 캘린더 스트립 */}
       <Card className="px-3 py-2.5">
         <ol className="grid grid-cols-7" aria-label="이번 주 기록">
-          {WEEK.map((d) => {
-            const done = d.today ? written : true
+          {week.map((d) => {
+            const done = hasLine(entries[d.key])
             return (
-              <li key={d.label} className="flex flex-col items-center gap-1">
+              <li key={d.key} className="flex flex-col items-center gap-1">
                 <span className={`text-xs ${d.today ? 'font-semibold text-amber-ink' : 'text-sub'}`}>{d.label}</span>
                 <span
                   aria-label={`${d.date}일 ${done ? '기록함' : '오늘 기록해 볼까요'}`}
@@ -72,15 +69,21 @@ export default function Home({ wish, streak, grow, onGrown, daysSinceStart, writ
       {/* 나의 소원: 인용구 카드 */}
       <Card className="px-5 py-4">
         <div className="flex items-center justify-between">
-          <span className="text-[13px] font-medium text-sub">나의 소원</span>
+          <span className="flex items-center text-[13px] font-medium text-sub">
+            나의 소원
+            <button onClick={onEditWish} className="-my-3 ml-1 flex h-11 items-center px-2 text-[13px] font-semibold text-amber-ink">
+              바꾸기
+            </button>
+          </span>
           <span className="rounded-full bg-amber-tint px-2.5 py-1 text-xs font-semibold text-amber-ink">
             시작한 지 {daysSinceStart}일째
           </span>
         </div>
         <div className="mt-2 flex items-start gap-2">
           <Quote size={22} strokeWidth={1.6} className="mt-1 shrink-0 text-amber" aria-hidden="true" />
-          <p className="text-[19px] leading-[1.5] font-semibold tracking-[-0.02em]">{wish}</p>
+          <p className="min-w-0 flex-1 text-[19px] leading-[1.5] font-semibold tracking-[-0.02em]">{wish}</p>
         </div>
+
       </Card>
 
       {/* 리추얼 트래커 */}

@@ -1,27 +1,32 @@
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight, Check, Download, Sun } from 'lucide-react'
 import { AdBanner, Card } from '../components'
-import { TODAY, dateLabel } from '../data'
 import { useCardSaver } from '../useCardSaver'
+import { cardsOf, dateLabel, hasLine, longestStreak, parseYmd, totalDays, ymd } from '../store'
 
-// 2026년 12월: 1일이 화요일. 5일~19일 기록, 20일은 오늘.
-const LINES = {
-  19: '합격 문자를 받고 엄마에게 전화했어요. 정말 감사해요.',
-  18: '첫 출근길, 사원증을 목에 걸고 웃고 있었어요.',
-}
-
-export default function Records({ written, todayLine, collection }) {
-  const [selected, setSelected] = useState(19)
+export default function Records({ today, state, collection }) {
+  const { entries, seed } = state
+  const todayDate = parseYmd(today)
+  const [selected, setSelected] = useState(today)
+  const [month, setMonth] = useState({ y: todayDate.getFullYear(), m: todayDate.getMonth() }) // m: 0~11
   const [showAll, setShowAll] = useState(false)
   const { save, busy, sheet } = useCardSaver()
 
-  const days = [null, null, ...Array.from({ length: 31 }, (_, i) => i + 1)]
-  const isDone = (n) => (n >= 5 && n <= 19) || (n === TODAY && written)
-  const total = 15 + (written ? 1 : 0)
+  const firstDow = new Date(month.y, month.m, 1).getDay()
+  const lastDay = new Date(month.y, month.m + 1, 0).getDate()
+  const days = [...Array(firstDow).fill(null), ...Array.from({ length: lastDay }, (_, i) => i + 1)]
+  const keyOf = (n) => ymd(new Date(month.y, month.m, n))
 
-  const cardOfDay = collection.find((c) => c.day === selected)
-  const line = selected === TODAY ? todayLine : LINES[selected] ?? '이 날의 한 줄이 여기에 보여요.'
-  const hasEntry = isDone(selected)
+  // 시작한 달보다 앞, 이번 달보다 뒤로는 넘기지 않아요.
+  const startDate = parseYmd(state.startDate || today)
+  const canPrev = month.y * 12 + month.m > startDate.getFullYear() * 12 + startDate.getMonth()
+  const canNext = month.y * 12 + month.m < todayDate.getFullYear() * 12 + todayDate.getMonth()
+  const move = (d) => setMonth(({ y, m }) => ({ y: y + Math.floor((m + d) / 12), m: (m + d + 12) % 12 }))
+
+  const entry = entries[selected]
+  const hasEntry = hasLine(entry)
+  const cardOfDay = cardsOf(selected, entry, seed)[0]
+  const sel = parseYmd(selected)
 
   const sorted = [...collection].reverse() // 최근에 모은 카드부터
   const visible = showAll ? sorted : sorted.slice(0, 4)
@@ -32,8 +37,8 @@ export default function Records({ written, todayLine, collection }) {
 
       <div className="grid grid-cols-3 gap-2">
         {[
-          ['총 기록', `${total}일`],
-          ['최장 연속', `${total}일`],
+          ['총 기록', `${totalDays(entries)}일`],
+          ['최장 연속', `${longestStreak(entries)}일`],
           ['모은 카드', `${collection.length}장`],
         ].map(([k, v]) => (
           <Card key={k} className="px-3.5 py-3">
@@ -45,11 +50,11 @@ export default function Records({ written, todayLine, collection }) {
 
       <Card className="p-4">
         <div className="flex items-center justify-between">
-          <button aria-label="이전 달" className="flex size-11 items-center justify-center rounded-xl active:bg-soft">
+          <button aria-label="이전 달" disabled={!canPrev} onClick={() => move(-1)} className="flex size-11 items-center justify-center rounded-xl active:bg-soft disabled:opacity-30">
             <ChevronLeft size={20} />
           </button>
-          <span className="text-[15px] font-semibold">2026년 12월</span>
-          <button aria-label="다음 달" className="flex size-11 items-center justify-center rounded-xl active:bg-soft">
+          <span className="text-[15px] font-semibold">{month.y}년 {month.m + 1}월</span>
+          <button aria-label="다음 달" disabled={!canNext} onClick={() => move(1)} className="flex size-11 items-center justify-center rounded-xl active:bg-soft disabled:opacity-30">
             <ChevronRight size={20} />
           </button>
         </div>
@@ -61,24 +66,25 @@ export default function Records({ written, todayLine, collection }) {
           ))}
         </div>
         <div className="grid grid-cols-7 gap-y-1">
-          {days.map((n, i) =>
-            n === null ? (
-              <span key={`b${i}`} />
-            ) : (
+          {days.map((n, i) => {
+            if (n === null) return <span key={`b${i}`} />
+            const k = keyOf(n)
+            const done = hasLine(entries[k])
+            return (
               <button
                 key={n}
-                onClick={() => setSelected(n)}
-                aria-label={`12월 ${n}일${isDone(n) ? ', 기록함' : ''}`}
-                aria-pressed={selected === n}
+                onClick={() => setSelected(k)}
+                aria-label={`${month.m + 1}월 ${n}일${done ? ', 기록함' : ''}`}
+                aria-pressed={selected === k}
                 className="flex h-11 items-center justify-center"
               >
                 <span
                   className={`flex size-9 items-center justify-center rounded-full text-sm ${
-                    selected === n
+                    selected === k
                       ? 'bg-amber-ink font-semibold text-white'
-                      : isDone(n)
+                      : done
                         ? 'bg-sage-tint font-semibold text-sage-ink'
-                        : n === TODAY
+                        : k === today
                           ? 'border-2 border-amber font-semibold text-amber-ink'
                           : 'text-sub'
                   }`}
@@ -86,16 +92,16 @@ export default function Records({ written, todayLine, collection }) {
                   {n}
                 </span>
               </button>
-            ),
-          )}
+            )
+          })}
         </div>
       </Card>
 
       <Card className="p-5">
-        <p className="text-[13px] text-sub">12월 {selected}일의 한 줄</p>
+        <p className="text-[13px] text-sub">{sel.getMonth() + 1}월 {sel.getDate()}일의 한 줄</p>
         {hasEntry ? (
           <>
-            <p className="mt-2 text-[17px] leading-[1.6] font-semibold">{line}</p>
+            <p className="mt-2 text-[17px] leading-[1.6] font-semibold">{entry.line}</p>
             {cardOfDay && (
               <p className="mt-2 flex items-center gap-1.5 text-[13px] text-amber-ink">
                 <Check size={14} strokeWidth={2.4} aria-hidden="true" />
@@ -105,7 +111,7 @@ export default function Records({ written, todayLine, collection }) {
           </>
         ) : (
           <p className="mt-2 text-[15px] text-sub">
-            {selected > TODAY ? '아직 오지 않은 날이에요.' : '이 날은 쉬어 간 날이에요.'}
+            {selected > today ? '아직 오지 않은 날이에요.' : selected === today ? '오늘의 한 줄을 아직 쓰지 않았어요.' : '이 날은 쉬어 간 날이에요.'}
           </p>
         )}
       </Card>
@@ -128,16 +134,12 @@ export default function Records({ written, todayLine, collection }) {
               <MiniCard
                 card={c}
                 busy={busy}
-                onSave={() => save({ text: c.text, no: c.no, dateText: dateLabel(c.day) })}
+                onSave={() => save({ text: c.text, no: c.no, dateText: dateLabel(c.date) })}
               />
             </li>
           ))}
         </ul>
       </section>
-
-      <button className="h-12 rounded-xl border border-amber bg-amber-tint text-[15px] font-semibold text-amber-ink transition active:brightness-95">
-        소원이 이뤄졌어요!
-      </button>
 
       <AdBanner />
       {sheet}
@@ -151,7 +153,7 @@ function MiniCard({ card, onSave, busy }) {
       <div className="flex flex-col items-center rounded-xl border border-line bg-cream px-3 py-3 text-center" style={{ aspectRatio: '4 / 5' }}>
         <Sun size={18} strokeWidth={1.6} className="text-amber" aria-hidden="true" />
         <p className="my-auto text-[15px] leading-[1.5] font-bold tracking-[-0.02em] whitespace-pre-line">{card.text}</p>
-        <p className="text-xs text-sub">{dateLabel(card.day)}</p>
+        <p className="text-xs text-sub">{dateLabel(card.date)}</p>
       </div>
       <button
         onClick={onSave}
