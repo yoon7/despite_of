@@ -5,7 +5,7 @@ import Home from './screens/Home'
 import Write from './screens/Write'
 import AffirmationCard from './screens/AffirmationCard'
 import Records from './screens/Records'
-import { AFFIRMATIONS, BASE_STREAK, TODAY, seedCollection } from './data'
+import { AFFIRMATIONS, BASE_STREAK, TODAY, cardIndexFor, seedCollection } from './data'
 
 // 화면: onboarding → home ⇄ write → card, 탭: home / records
 // 사용자가 버튼을 직접 누를 때만 다음 화면으로 넘어가요. 자동으로 뜨는 팝업은 없어요.
@@ -18,10 +18,11 @@ export default function App() {
   const [grow, setGrow] = useState(false) // 한 줄을 쓴 직후 홈에서 새싹이 자라는 연출
   const [justWrote, setJustWrote] = useState(false)
   const [drawn, setDrawn] = useState(false)
-  const [cardIdx, setCardIdx] = useState(0)
+  const [extra, setExtra] = useState(0) // '광고 보고 한 장 더'로 뽑은 횟수
   const [cardKey, setCardKey] = useState(0)
   const [collection, setCollection] = useState(seedCollection)
 
+  const cardIdx = cardIndexFor(TODAY, extra) // 오늘 보여줄 카드
   const streak = BASE_STREAK + (written ? 1 : 0)
 
   const go = (s) => {
@@ -40,15 +41,14 @@ export default function App() {
 
   const draw = () => {
     setDrawn(true)
-    setCardIdx(0)
-    collect(0)
+    collect(cardIndexFor(TODAY, 0))
   }
 
   const drawMore = () => {
-    const next = (cardIdx + 1) % AFFIRMATIONS.length
-    setCardIdx(next)
+    const next = extra + 1
+    setExtra(next)
     setCardKey((k) => k + 1)
-    collect(next)
+    collect(cardIndexFor(TODAY, next))
   }
 
   const showTabs = screen === 'home' || screen === 'records'

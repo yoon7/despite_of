@@ -1,6 +1,7 @@
 // 시안용 예시 데이터. 실제 앱에서는 저장된 값으로 바뀝니다.
 // 모든 문구는 해요체 + 긍정형 안내 문구로 통일합니다.
 import { AFFIRMATION_TEXTS } from './affirmations'
+import { dailyIndex } from './dailyCard'
 
 export const AFFIRMATIONS = AFFIRMATION_TEXTS.map((text, i) => ({ no: i + 1, text }))
 
@@ -30,11 +31,18 @@ export const TODAY_LABEL = '12월 20일 일요일'
 export const CHALLENGE_DAYS = 21
 export const BASE_STREAK = 12
 
-// 지금까지 모은 카드 (5일~19일, 하루 한 장)
+// 시안에서 '오늘'로 정한 날짜 (실제 앱에서는 new Date())
+export const DEMO_TODAY = new Date(2026, 11, TODAY)
+export const dayDate = (day) => new Date(2026, 11, day)
+
+// 오늘(또는 그 날)의 카드. extra가 1 이상이면 '한 장 더' 카드
+export const cardIndexFor = (day, extra = 0) => dailyIndex(dayDate(day), extra, AFFIRMATIONS.length)
+
+// 지금까지 모은 카드 (5일~19일, 하루 한 장 — 매일 다른 카드)
 export function seedCollection() {
   const list = []
   for (let day = 5; day <= 19; day++) {
-    const a = AFFIRMATIONS[(day * 3) % AFFIRMATIONS.length]
+    const a = AFFIRMATIONS[cardIndexFor(day)]
     list.push({ id: `seed-${day}`, day, no: a.no, text: a.text })
   }
   return list
