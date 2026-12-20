@@ -1,9 +1,9 @@
 import { defineConfig } from '@apps-in-toss/web-framework/config'
 
 // appName은 앱인토스 콘솔에 등록한 앱 이름(영문 식별자)과 똑같아야 업로드할 수 있어요.
-// 콘솔에서 정한 값으로 꼭 바꿔 주세요.
+// 지금 값은 임시 제안이에요. 콘솔 값과 다르면 바꿔 주세요.
 export default defineConfig({
-  appName: 'kkeullim',
+  appName: 'already-done',
   permissions: [],
   navigationBar: {
     withBackButton: true,
