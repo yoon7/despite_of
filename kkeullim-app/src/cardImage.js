@@ -32,7 +32,7 @@ export async function makeCardBlob({ text, no, dateText }) {
     /* 폰트가 없어도 기본 글꼴로 그려요 */
   }
 
-  g.fillStyle = '#FAF8F4'
+  g.fillStyle = '#FFFFFF'
   g.fillRect(0, 0, W, H)
 
   // 바깥 흰 카드
