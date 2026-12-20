@@ -75,7 +75,7 @@ function SaveSheet({ url, filename, onClose }) {
         <a
           href={url}
           download={filename}
-          className="mt-4 flex h-14 items-center justify-center gap-2 rounded-2xl bg-amber text-[17px] font-semibold text-white active:brightness-95"
+          className="mt-4 flex h-14 items-center justify-center gap-2 rounded-2xl bg-amber-deep text-[17px] font-semibold text-white active:brightness-95"
         >
           <Download size={20} strokeWidth={2} aria-hidden="true" />
           이미지 저장하기

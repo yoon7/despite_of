@@ -14,7 +14,7 @@ export function Card({ className = '', children, ...rest }) {
 export function PrimaryButton({ className = '', children, ...rest }) {
   return (
     <button
-      className={`flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-amber text-[17px] font-semibold text-white transition active:scale-[0.99] active:brightness-95 disabled:bg-line disabled:text-sub ${className}`}
+      className={`flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-amber-deep text-[17px] font-semibold text-white transition active:scale-[0.99] active:brightness-95 disabled:bg-line disabled:text-sub ${className}`}
       {...rest}
     >
       {children}

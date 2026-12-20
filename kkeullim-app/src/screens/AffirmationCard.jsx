@@ -63,7 +63,7 @@ export default function AffirmationCard({ streak, justWrote, drawn, cardIdx, car
               <button
                 onClick={() => save({ text: card.text, no: card.no, dateText: dateLabel(TODAY) })}
                 disabled={busy}
-                className="flex h-12 items-center justify-center gap-1.5 rounded-xl bg-amber text-[15px] font-semibold text-white transition active:brightness-95 disabled:opacity-70"
+                className="flex h-12 items-center justify-center gap-1.5 rounded-xl bg-amber-deep text-[15px] font-semibold text-white transition active:brightness-95 disabled:opacity-70"
               >
                 <Download size={18} strokeWidth={2} aria-hidden="true" />
                 {busy ? '만드는 중이에요' : '카드로 이미지 저장'}

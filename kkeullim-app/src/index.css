@@ -13,6 +13,7 @@
   --color-sub: #6B6E68;        /* 보조 텍스트 */
   --color-amber: #C88A1E;      /* 메인 포인트 */
   --color-amber-tint: #FDF3E1;
+  --color-amber-deep: #A06A10; /* 흰 글씨 버튼 배경 (대비 4.6:1) */
   --color-amber-ink: #8F5D0E;  /* 작은 글씨용 진한 앰버 (흰 배경 대비 4.5:1 이상) */
   --color-sage: #4A7C59;       /* 성장 · 연속 기록 */
   --color-sage-tint: #EAF2EC;
