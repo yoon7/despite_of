@@ -33,7 +33,7 @@ export default function AffirmationCard({ today, seed, streak, justWrote, drawnC
     })
   }
 
-  const onShare = () => shareText(`오늘의 확언이에요. ${card.text.replace('\n', ' ')} - 오늘의 끌림`)
+  const onShare = () => shareText(`오늘의 확언이에요. ${card.text.replace('\n', ' ')} - 이미 이뤘다 치고`)
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -61,7 +61,7 @@ export default function AffirmationCard({ today, seed, streak, justWrote, drawnC
               <p className="mt-3 text-xs font-medium tracking-[0.08em] text-sub">오늘의 확언 · No.{card.no}</p>
               <p className="my-auto text-[27px] leading-[1.5] font-bold tracking-[-0.02em] whitespace-pre-line">{card.text}</p>
               <div className="h-px w-10 bg-amber/50" aria-hidden="true" />
-              <p className="mt-3 text-xs text-sub">{dateLabel(today)} · 오늘의 끌림</p>
+              <p className="mt-3 text-xs text-sub">{dateLabel(today)} · 이미 이뤘다 치고</p>
             </div>
           </div>
         ) : (

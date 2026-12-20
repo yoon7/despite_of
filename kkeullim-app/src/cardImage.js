@@ -108,7 +108,7 @@ export async function makeCardBlob({ text, no, dateText }) {
   g.fillStyle = '#8F5D0E'
   g.font = `700 32px ${FF}`
   spacing(g, 1)
-  g.fillText('오늘의 끌림', 540, 1176)
+  g.fillText('이미 이뤘다 치고', 540, 1176)
 
   return new Promise((resolve) => c.toBlob(resolve, 'image/png'))
 }

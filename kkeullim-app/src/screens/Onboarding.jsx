@@ -12,7 +12,7 @@ export default function Onboarding({ initialWish, editing, onStart }) {
         <span className="flex size-10 items-center justify-center rounded-full bg-amber-tint">
           <Sunrise size={22} strokeWidth={1.8} className="text-amber" aria-hidden="true" />
         </span>
-        <span className="text-base font-semibold">오늘의 끌림</span>
+        <span className="text-base font-semibold">이미 이뤘다 치고</span>
       </header>
 
       <h1 className="mt-10 text-[28px] leading-[1.4] font-bold">

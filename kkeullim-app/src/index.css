@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* 오늘의 끌림 디자인 토큰 (라이트 모드 전용) */
+/* 이미 이뤘다 치고 디자인 토큰 (라이트 모드 전용) */
 @theme {
   --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
 
